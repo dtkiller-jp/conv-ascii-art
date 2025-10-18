@@ -1,48 +1,65 @@
-# アスキーアート自動生成プログラム
+# ASCII Art Generator
 
-フォントから自動生成したフィルタと畳み込み演算を使用して、写真からアスキーアート（AA）を生成するPythonプログラムです。
+A Python program that generates ASCII art from images using convolution with automatically generated character filters from fonts.
 
-## 特徴
+## Features
 
-- **フォントベースのフィルタ生成**: 任意のフォントから文字フィルタを自動生成
-- **畳み込みによる文字選択**: 各位置で全フィルタとの畳み込みを実行し、最も相関が高い文字を選択
-- **大きめのフィルタサイズ**: ストライドとフィルタサイズが同じで効率的な処理
-- **設定ファイル対応**: `config.json` で文字、フォント、フィルタサイズを簡単に変更可能
+- **Font-based filter generation**: Automatically generates character filters from any font
+- **Convolution-based character selection**: Performs convolution with all filters at each position and selects the character with the highest correlation
+- **Efficient processing**: Uses filter size equal to stride for optimal performance
+- **Configuration file support**: Easily customize characters, fonts, and filter sizes via `config.json`
+- **GUI Application**: User-friendly interface with image preview, real-time logs, and copy/save functionality
 
-## インストール
+## Installation
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## 使用方法
+## Usage
 
-### 1. フィルタの生成
+### 1. Generate Filters
 
-まず、フォントから文字フィルタを生成します：
+First, generate character filters from a font:
 
 ```bash
 python generate_filters.py
 ```
 
-これにより `filters/` フォルダに以下が生成されます：
-- `filter_XXXX.npy`: 各文字の畳み込みフィルタ
-- `filter_XXXX.png`: フィルタの視覚化画像
-- `filter_info.json`: フィルタ情報
+This creates the following in the `filters/` folder:
+- `filter_XXXX.npy`: Convolution filter for each character
+- `filter_XXXX.png`: Visualization image of the filter
+- `filter_info.json`: Filter metadata
 
-### 2. アスキーアートの生成
+### 2. Generate ASCII Art
+
+#### GUI Application (Recommended)
 
 ```bash
-python ascii_art_generator.py <画像ファイルパス> [幅]
+python ascii_art_gui.py
 ```
 
-例：
+Features:
+- Select image file with file browser
+- Preview selected image
+- Set output width
+- Real-time conversion logs
+- Copy result to clipboard
+- Save result to text file
+
+#### Command Line
+
+```bash
+python ascii_art_generator.py <image_file_path> [width]
+```
+
+Examples:
 ```bash
 python ascii_art_generator.py photo.jpg 80
 python ascii_art_generator.py sample.png 120
 ```
 
-## 設定ファイル (config.json)
+## Configuration File (config.json)
 
 ```json
 {
@@ -54,34 +71,35 @@ python ascii_art_generator.py sample.png 120
 }
 ```
 
-- `characters`: 使用する文字（左から右へ、通常は明るい→暗い）
-- `font_name`: フォント名（Windowsの場合は `C:/Windows/Fonts/` から読み込み）
-- `font_size`: フォントサイズ
-- `filter_size`: フィルタのサイズ（ストライドと同じ）
-- `output_folder`: フィルタの出力先フォルダ
+- `characters`: Characters to use (left to right, typically light → dark)
+- `font_name`: Font name (loaded from `C:/Windows/Fonts/` on Windows)
+- `font_size`: Font size
+- `filter_size`: Filter size (same as stride)
+- `output_folder`: Output folder for filters
 
-## 技術詳細
+## Technical Details
 
-### アルゴリズム
+### Algorithm
 
-1. **フィルタ生成**:
-   - 指定されたフォントで各文字を `filter_size x filter_size` の画像としてレンダリング
-   - 正規化して畳み込みフィルタとして保存
+1. **Filter Generation**:
+   - Renders each character as a `filter_size x filter_size` image using the specified font
+   - Normalizes and saves as convolution filters
 
-2. **畳み込み処理**:
-   - 入力画像をフィルタサイズの倍数にリサイズ
-   - ストライド = フィルタサイズで畳み込みを実行
-   - 各位置で全フィルタとの正規化相互相関を計算
-   - 最も相関が高いフィルタに対応する文字を選択
+2. **Convolution Processing**:
+   - Resizes input image to multiples of filter size
+   - Performs convolution with stride = filter size
+   - Calculates normalized cross-correlation with all filters at each position
+   - Selects the character corresponding to the filter with highest correlation
 
-3. **正規化相互相関**:
+3. **Normalized Cross-Correlation**:
    ```
    correlation = Σ(region_norm * kernel_norm)
    ```
-   - 画像領域とフィルタを正規化してから内積を計算
-   - 明度の影響を受けにくく、形状の類似度を評価
+   - Normalizes image region and filter before computing dot product
+   - Evaluates shape similarity, less affected by brightness
 
-## 出力
+## Output
 
-- コンソールにアスキーアートを表示
-- `ascii_art_output.txt` ファイルに保存
+- Displays ASCII art in console (CLI mode)
+- Saves to `ascii_art_output.txt` file (CLI mode)
+- Copy to clipboard or save via GUI (GUI mode)
